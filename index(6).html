@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+  <title>Матомат — рандомный матизатор текста</title>
+  <style>
+    :root {
+      --bg: #171717;
+      --card: #232323;
+      --card-2: #2b2b2b;
+      --text: #f4f4f4;
+      --muted: #8c8c8c;
+      --line: #383838;
+      --lime: #dafe52;
+      --purple: #d47aea;
+      --danger: #ff6b6b;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Manrope, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(218, 254, 82, .08), transparent 28%),
+        radial-gradient(circle at 100% 25%, rgba(212, 122, 234, .08), transparent 26%),
+        var(--bg);
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 56px 0 40px;
+    }
+
+    .hero {
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--lime);
+      background: rgba(255,255,255,.025);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      max-width: 900px;
+      font-size: clamp(44px, 7vw, 92px);
+      line-height: .92;
+      letter-spacing: -.06em;
+    }
+
+    .accent {
+      color: var(--lime);
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.55;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      min-width: 0;
+      padding: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(35, 35, 35, .92);
+      box-shadow: 0 18px 70px rgba(0,0,0,.22);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+      pointer-events: none;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      outline: 0;
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--text);
+      caret-color: var(--lime);
+      background: #1c1c1c;
+      line-height: 1.55;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    textarea:focus {
+      border-color: rgba(218,254,82,.6);
+      box-shadow: 0 0 0 4px rgba(218,254,82,.08);
+    }
+
+    textarea::placeholder {
+      color: #656565;
+    }
+
+    .result {
+      min-height: 260px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background:
+        linear-gradient(180deg, rgba(218,254,82,.035), transparent 40%),
+        #1c1c1c;
+      line-height: 1.55;
+    }
+
+    .result.empty {
+      color: #656565;
+    }
+
+    .controls {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+    }
+
+    .control-card {
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+
+    .control-row + .control-row {
+      margin-top: 20px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .level-value {
+      color: var(--lime);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .segment {
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: #1c1c1c;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .segment:hover {
+      color: var(--text);
+      border-color: #515151;
+    }
+
+    .segment.active {
+      color: #171717;
+      border-color: var(--lime);
+      background: var(--lime);
+      font-weight: 800;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 100%;
+      align-content: center;
+    }
+
+    .btn {
+      min-height: 54px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, border-color .15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      color: #171717;
+      background: var(--lime);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: var(--card-2);
+    }
+
+    .btn-secondary:hover {
+      border-color: #555;
+    }
+
+    .btn-copy {
+      color: #171717;
+      background: var(--purple);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 10;
+      padding: 12px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #101010;
+      transition: .25s ease;
+      box-shadow: 0 14px 50px rgba(0,0,0,.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .footnote {
+      margin-top: 18px;
+      color: #676767;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 28px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: clamp(42px, 16vw, 68px);
+      }
+
+      textarea,
+      .result {
+        min-height: 210px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card,
+      .control-card {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .segments {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-primary {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="badge">генератор культурной деградации</div>
+      <h1>МАТО<span class="accent">МАТ</span></h1>
+      <p class="subtitle">
+        Пишешь нормальную фразу — сайт случайно раскидывает по ней словесный мусор.
+        Каждый клик дает новую версию.
+      </p>
+    </section>
+
+    <section class="app">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">Исходный текст</h2>
+          <span class="counter" id="inputCounter">0 символов</span>
+        </div>
+
+        <textarea
+          id="inputText"
+          maxlength="3000"
+          placeholder="Например: фото неактуальное, я видел эту мамку еще в 99"
+        ></textarea>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">Результат</h2>
+          <span class="counter" id="resultCounter">0 вставок</span>
+        </div>
+
+        <div class="result empty" id="result">
+          Тут появится испорченная версия текста.
+        </div>
+      </article>
+
+      <div class="controls">
+        <section class="control-card">
+          <div class="control-row">
+            <div class="label-row">
+              <span class="label">Уровень мата</span>
+              <span class="level-value" id="levelValue">3 — нормально</span>
+            </div>
+
+            <input id="level" type="range" min="1" max="5" value="3">
+          </div>
+
+          <div class="control-row">
+            <div class="label-row">
+              <span class="label">Словарь</span>
+            </div>
+
+            <div class="segments" id="genderControl">
+              <button class="segment active" type="button" data-mode="boy">Для пацанов</button>
+              <button class="segment" type="button" data-mode="girl">Для девчонок</button>
+              <button class="segment" type="button" data-mode="mix">Микс</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-card">
+          <div class="actions">
+            <button class="btn btn-primary" id="generateBtn" type="button">
+              Испоганить текст
+            </button>
+
+            <button class="btn btn-secondary" id="rerollBtn" type="button">
+              Еще вариант
+            </button>
+
+            <button class="btn btn-copy" id="copyBtn" type="button">
+              Копировать
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <p class="footnote">
+      Генератор работает полностью в браузере: введенный текст никуда не отправляется.
+    </p>
+  </main>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    // Для пацанов
+    const boyfirst = [
+      "Тупой", "Конченный", "Ебанутый", "Лихоеблимудый", "Пизданутый",
+      "Высохший", "Уебищный", "Умерший", "Толстомудый", "Опиздолюбый",
+      "Мелкотроемудрый", "Хуйлолюбивый", "Хуячий",
+      "Жирномногоканальный", "Аналочленный"
+    ];
+
+    const boysec = [
+      "даун", "еблан", "пидорас", "хуйлан", "говноед", "конч", "шизик",
+      "страходуроног", "аналомокроблядник", "попечитель мочалок",
+      "лизатель червей", "духопер", "блядохероблядник",
+      "и плюшевый муфлон", "долбоблядскожопый"
+    ];
+
+    // Для девчонок
+    const girlfirst = [
+      "Тупая", "Конченная", "Ебанутая", "Блядскоеблиёбая", "Гнусная",
+      "Жирная", "Токсичная", "Обтраханная", "Ебаная", "Задротская",
+      "Горбатая", "Малость многострахоблядская", "Хуйлодуроблядская",
+      "Соплежопая", "Мудоскотоебая"
+    ];
+
+    const girlsec = [
+      "хуйня", "залупа", "манда", "шлюха", "лихохуярка", "блядь",
+      "залупоеблогнойница", "выхухоль", "пидораска", "ебланка",
+      "нервостенничка", "мозгоебка", "дермоблядунья",
+      "низтроехериница", "приятельница червей"
+    ];
+
+    const inputText = document.querySelector("#inputText");
+    const result = document.querySelector("#result");
+    const inputCounter = document.querySelector("#inputCounter");
+    const resultCounter = document.querySelector("#resultCounter");
+    const level = document.querySelector("#level");
+    const levelValue = document.querySelector("#levelValue");
+    const generateBtn = document.querySelector("#generateBtn");
+    const rerollBtn = document.querySelector("#rerollBtn");
+    const copyBtn = document.querySelector("#copyBtn");
+    const toast = document.querySelector("#toast");
+    const genderControl = document.querySelector("#genderControl");
+
+    let mode = "boy";
+    let lastResult = "";
+    let toastTimer;
+
+    const levelNames = {
+      1: "1 — слегка",
+      2: "2 — быдловато",
+      3: "3 — нормально",
+      4: "4 — жестко",
+      5: "5 — словесный Чернобыль"
+    };
+
+    function randomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function randomChance(percent) {
+      return Math.random() < percent;
+    }
+
+    function getDictionary(selectedMode) {
+      if (selectedMode === "girl") {
+        return {
+          first: girlfirst,
+          second: girlsec
+        };
+      }
+
+      if (selectedMode === "mix") {
+        return randomChance(.5)
+          ? { first: boyfirst, second: boysec }
+          : { first: girlfirst, second: girlsec };
+      }
+
+      return {
+        first: boyfirst,
+        second: boysec
+      };
+    }
+
+    function getRandomInsult(selectedMode) {
+      const dictionary = getDictionary(selectedMode);
+      const first = randomItem(dictionary.first).toLowerCase();
+      const second = randomItem(dictionary.second).toLowerCase();
+
+      const variants = [
+        () => `${first} ${second}`,
+        () => `${second}`,
+        () => `${first}`,
+        () => `${first}, мать его, ${second}`,
+        () => `${first} ты ${second}`,
+        () => `какой-то ${first} ${second}`,
+        () => `${second}, ёб твою мать`,
+        () => `${first} кусок ${second}`
+      ];
+
+      return randomItem(variants)();
+    }
+
+    function getInsertionCount(wordCount, currentLevel) {
+      const divisor = {
+        1: 10,
+        2: 7,
+        3: 5,
+        4: 3,
+        5: 2
+      }[currentLevel];
+
+      return Math.max(1, Math.round(wordCount / divisor));
+    }
+
+    function cleanupText(text) {
+      return text
+        .replace(/\s+([,.!?;:])/g, "$1")
+        .replace(/([,.!?;:])([^\s,.!?;:])/g, "$1 $2")
+        .replace(/\s{2,}/g, " ")
+        .replace(/,\s*,+/g, ",")
+        .trim();
+    }
+
+    function matize(text, currentLevel, selectedMode) {
+      const clean = text.trim();
+
+      if (!clean) {
+        return {
+          text: "",
+          inserts: 0
+        };
+      }
+
+      const words = clean.split(/\s+/);
+      const count = getInsertionCount(words.length, currentLevel);
+
+      // Берем уникальные позиции между словами, чтобы несколько вставок
+      // не сваливались в одну точку.
+      const availablePositions = Array.from(
+        { length: words.length + 1 },
+        (_, index) => index
+      );
+
+      const positions = [];
+
+      while (positions.length < Math.min(count, availablePositions.length)) {
+        const randomIndex = Math.floor(Math.random() * availablePositions.length);
+        positions.push(availablePositions.splice(randomIndex, 1)[0]);
+      }
+
+      positions.sort((a, b) => b - a);
+
+      positions.forEach(position => {
+        const insult = getRandomInsult(selectedMode);
+
+        let insertText;
+
+        if (position === 0) {
+          insertText = `${insult},`;
+        } else if (position === words.length) {
+          insertText = `— ${insult}`;
+        } else {
+          const variants = [
+            `— ${insult},`,
+            `, ${insult},`,
+            `(${insult})`
+          ];
+
+          insertText = randomItem(variants);
+        }
+
+        words.splice(position, 0, insertText);
+      });
+
+      return {
+        text: cleanupText(words.join(" ")),
+        inserts: positions.length
+      };
+    }
+
+    function renderResult() {
+      const generated = matize(
+        inputText.value,
+        Number(level.value),
+        mode
+      );
+
+      if (!generated.text) {
+        result.textContent = "Сначала напиши исходную фразу.";
+        result.classList.add("empty");
+        resultCounter.textContent = "0 вставок";
+        lastResult = "";
+        return;
+      }
+
+      result.textContent = generated.text;
+      result.classList.remove("empty");
+      resultCounter.textContent =
+        `${generated.inserts} ${plural(generated.inserts, ["вставка", "вставки", "вставок"])}`;
+
+      lastResult = generated.text;
+    }
+
+    function plural(number, forms) {
+      const n = Math.abs(number) % 100;
+      const n1 = n % 10;
+
+      if (n > 10 && n < 20) return forms[2];
+      if (n1 > 1 && n1 < 5) return forms[1];
+      if (n1 === 1) return forms[0];
+
+      return forms[2];
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1500);
+    }
+
+    inputText.addEventListener("input", () => {
+      inputCounter.textContent =
+        `${inputText.value.length} ${plural(inputText.value.length, ["символ", "символа", "символов"])}`;
+    });
+
+    level.addEventListener("input", () => {
+      levelValue.textContent = levelNames[level.value];
+    });
+
+    genderControl.addEventListener("click", event => {
+      const button = event.target.closest("[data-mode]");
+
+      if (!button) return;
+
+      mode = button.dataset.mode;
+
+      genderControl
+        .querySelectorAll(".segment")
+        .forEach(item => item.classList.remove("active"));
+
+      button.classList.add("active");
+    });
+
+    generateBtn.addEventListener("click", renderResult);
+    rerollBtn.addEventListener("click", renderResult);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastResult) {
+        showToast("Сначала сгенерируй текст");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(lastResult);
+        showToast("Скопировано");
+      } catch (error) {
+        const temp = document.createElement("textarea");
+        temp.value = lastResult;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+        showToast("Скопировано");
+      }
+    });
+
+    inputText.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        renderResult();
+      }
+    });
+  </script>
+</body>
+</html>
